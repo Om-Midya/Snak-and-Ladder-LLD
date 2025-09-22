@@ -95,7 +95,8 @@ public class Game {
         // Default strategies - can be overridden but not required
         private WinningStrategy winningStrategy = new DefaultWinningStrategy();
         private KillingStrategy killingStrategy = new DefaultKillingStrategy();
-        private boolean isLayoutSet = false;
+        private boolean randomLayoutSet = false;
+        private boolean manualLayoutUsed = false;
 
         public Builder withPlayers(List<Player> players) {
             this.players = players;
@@ -103,8 +104,8 @@ public class Game {
         }
 
         public Builder withRandomLayout(int boardSize) {
-            if (isLayoutSet) {
-                throw new IllegalStateException("Cannot set a random layout after manually adding snakes or ladders.");
+            if (manualLayoutUsed || randomLayoutSet) {
+                throw new IllegalStateException("Random layout cannot be combined with manual layout or set twice.");
             }
 
             this.size = boardSize;
@@ -118,7 +119,7 @@ public class Game {
 
             System.out.println("Generated " + this.transports.size() / 2 + " snakes and " +
                     this.transports.size() / 2 + " ladders.");
-            this.isLayoutSet = true;
+            this.randomLayoutSet = true;
             return this;
         }
 
@@ -153,20 +154,20 @@ public class Game {
         }
 
         public Builder withSnakes(List<Snake> snakes) {
-            if (isLayoutSet) {
+            if (randomLayoutSet) {
                 throw new IllegalStateException("Cannot add snakes after setting a random layout.");
             }
             this.transports.addAll(snakes);
-            isLayoutSet = true;
+            manualLayoutUsed = true;
             return this;
         }
 
         public Builder withLadders(List<Ladder> ladders) {
-            if (isLayoutSet) {
+            if (randomLayoutSet) {
                 throw new IllegalStateException("Cannot add ladders after setting a random layout.");
             }
             this.transports.addAll(ladders);
-            isLayoutSet = true;
+            manualLayoutUsed = true;
             return this;
         }
 
@@ -193,7 +194,7 @@ public class Game {
                 throw new IllegalStateException("Game requires at least 2 players.");
             }
 
-            if (!isLayoutSet || size == 0) {
+            if (size == 0) {
                 this.size = 100;
             }
 
